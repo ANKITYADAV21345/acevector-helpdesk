@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useRealtime } from '../context/RealtimeContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { AnimatedNumber } from '../components/AnimatedNumber.jsx';
-import { PriorityBadge, SafetyBadge, SlaPill, StatusBadge } from '../components/Badges.jsx';
+import { PriorityBadge, SafetyBadge, SlaPill, StatusBadge, getTicketCardTone } from '../components/Badges.jsx';
 import { TicketProgress } from '../components/TicketProgress.jsx';
 
 const PLACEHOLDERS_EN = [
@@ -314,11 +314,11 @@ export function EmployeeHomePage({ onNavigate, onOpenTicket, onLaunchPrompt }) {
                   type="button"
                   onClick={() => onOpenTicket(tk.id)}
                   style={{ animationDelay: `${i * 40}ms` }}
-                  className="animate-row nx-card-interactive nx-press group flex flex-col justify-between gap-3 p-4 text-left"
+                  className={`animate-row nx-card-interactive nx-press group flex flex-col justify-between gap-3 p-4 text-left ${getTicketCardTone(tk)}`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400">{tk.ticket_code}</span>
+                      <span className="rounded bg-[#0e4d6b]/10 dark:bg-sky-500/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#0e4d6b] dark:text-sky-300">{tk.ticket_code}</span>
                       <SlaPill sla={tk.sla} live />
                     </div>
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">

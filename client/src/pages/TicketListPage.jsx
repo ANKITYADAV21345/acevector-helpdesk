@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useRealtime } from '../context/RealtimeContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { CategoryBadge, PriorityBadge, SafetyBadge, SlaPill, StatusBadge } from '../components/Badges.jsx';
+import { CategoryBadge, PriorityBadge, SafetyBadge, SlaPill, StatusBadge, getTicketCardTone } from '../components/Badges.jsx';
 import { AnimatedNumber } from '../components/AnimatedNumber.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { TicketProgress } from '../components/TicketProgress.jsx';
@@ -122,15 +122,15 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
       {isStaff && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { l: t('analytics.open'), v: summary.open_total, c: 'text-slate-900 dark:text-white' },
-            { l: 'Critical / High', v: summary.high_priority, c: 'text-orange-600 dark:text-orange-400' },
-            { l: t('analytics.breached'), v: summary.sla_breached, c: 'text-rose-600 dark:text-rose-400' },
-            { l: t('analytics.safety'), v: summary.safety_critical, c: 'text-rose-600 dark:text-rose-400', icon: ShieldAlert },
+            { l: t('analytics.open'), v: summary.open_total, c: 'text-[#0e4d6b] dark:text-sky-300', card: 'border-t-2 border-t-[#0e4d6b] dark:border-t-sky-400 bg-gradient-to-br from-sky-50/70 via-white/90 to-white/90 dark:from-sky-950/30 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85' },
+            { l: 'Urgent / High', v: summary.high_priority, c: 'text-amber-700 dark:text-amber-300', card: 'border-t-2 border-t-amber-500 bg-gradient-to-br from-amber-50/70 via-white/90 to-white/90 dark:from-amber-950/30 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85' },
+            { l: t('analytics.breached'), v: summary.sla_breached, c: 'text-rose-700 dark:text-rose-300', card: 'border-t-2 border-t-rose-500 bg-gradient-to-br from-rose-50/75 via-white/90 to-white/90 dark:from-rose-950/30 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85' },
+            { l: t('analytics.safety'), v: summary.safety_critical, c: 'text-red-700 dark:text-red-300', icon: ShieldAlert, card: 'border-t-2 border-t-red-600 bg-gradient-to-br from-red-50/75 via-white/90 to-white/90 dark:from-red-950/35 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85' },
           ].map((k) => {
             const Icon = k.icon;
             return (
-              <div key={k.l} className="nx-card-interactive px-4 py-3.5">
-                <div className="flex items-center justify-between nx-section-label"><span>{k.l}</span>{Icon && <Icon className="w-3.5 h-3.5 text-rose-500" />}</div>
+              <div key={k.l} className={`nx-card-interactive px-4 py-3.5 ${k.card}`}>
+                <div className="flex items-center justify-between nx-section-label"><span>{k.l}</span>{Icon && <Icon className="w-3.5 h-3.5 text-red-500" />}</div>
                 <div className={`mt-1 text-2xl font-semibold nx-tabular ${k.c}`}><AnimatedNumber value={k.v} /></div>
               </div>
             );
@@ -219,7 +219,7 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
                   <div
                     key={tk.id}
                     style={{ animationDelay: `${i * 30}ms` }}
-                    className={`animate-row nx-card-interactive nx-press group flex flex-col justify-between gap-3 p-4 ${isSel ? 'ring-2 ring-slate-900 dark:ring-white/60' : ''}`}
+                    className={`animate-row nx-card-interactive nx-press group flex flex-col justify-between gap-3 p-4 ${getTicketCardTone(tk)} ${isSel ? 'ring-2 ring-[#0e4d6b] dark:ring-sky-400' : ''}`}
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
@@ -236,7 +236,7 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
                           <button
                             type="button"
                             onClick={() => onOpenTicket(tk.id)}
-                            className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition"
+                            className="rounded bg-[#0e4d6b]/10 dark:bg-sky-500/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-[#0e4d6b] dark:text-sky-300 transition"
                           >
                             {tk.ticket_code}
                           </button>

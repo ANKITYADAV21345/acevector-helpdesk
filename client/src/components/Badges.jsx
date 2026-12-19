@@ -17,6 +17,20 @@ const PRIO_META = {
   Low: { cls: 'text-slate-500 dark:text-slate-400', bar: 'bg-slate-300 dark:bg-slate-600' },
 };
 
+export function getTicketCardTone(tk) {
+  if (!tk) return '';
+  if (tk.status === 'Resolved' || tk.status === 'Closed') {
+    return 'border-l-[3px] border-l-emerald-500 bg-gradient-to-br from-emerald-50/65 via-white/90 to-white/90 dark:from-emerald-950/25 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85';
+  }
+  if (tk.safety_severity === 'critical' || tk.priority === 'Critical') {
+    return 'border-l-[3px] border-l-rose-500 bg-gradient-to-br from-rose-50/80 via-white/90 to-white/90 dark:from-rose-950/35 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85';
+  }
+  if (tk.priority === 'High') {
+    return 'border-l-[3px] border-l-amber-500 bg-gradient-to-br from-amber-50/70 via-white/90 to-white/90 dark:from-amber-950/30 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85';
+  }
+  return 'border-l-[3px] border-l-[#0e4d6b] dark:border-l-sky-400 bg-gradient-to-br from-sky-50/65 via-white/90 to-white/90 dark:from-sky-950/30 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85';
+}
+
 export function StatusBadge({ status }) {
   const { t } = useI18n();
   const dot = STATUS_DOT[status] || STATUS_DOT.Open;
