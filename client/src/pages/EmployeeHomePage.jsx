@@ -265,9 +265,9 @@ export function EmployeeHomePage({ onNavigate, onOpenTicket, onLaunchPrompt }) {
 
       {/* Main Content Grid — Dynamic Interactive Hairline Lists */}
       <div className="grid lg:grid-cols-12 gap-5 items-start">
-        <section className="lg:col-span-8 nx-card overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-slate-200/80 dark:border-white/[0.07]">
-            <div className="flex items-center gap-3">
+        <section className="lg:col-span-8 space-y-3">
+          <div className="nx-card flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{t('home.recent')}</h2>
               <div className="inline-flex rounded-md bg-slate-100 dark:bg-white/[0.06] p-0.5 text-[11px]">
                 {[
@@ -305,63 +305,71 @@ export function EmployeeHomePage({ onNavigate, onOpenTicket, onLaunchPrompt }) {
             </div>
           </div>
 
-          <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
-            {loadingList ? (
-              Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="px-5 py-4 flex items-center gap-4 animate-pulse">
-                  <div className="h-3 w-16 rounded bg-slate-100 dark:bg-white/[0.06]" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-3.5 w-2/3 rounded bg-slate-100 dark:bg-white/[0.06]" />
-                    <div className="h-2.5 w-1/3 rounded bg-slate-100 dark:bg-white/[0.04]" />
+          {loadingList ? (
+            <div className="grid sm:grid-cols-2 gap-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="nx-card p-4 space-y-3 animate-pulse">
+                  <div className="flex justify-between">
+                    <div className="h-3 w-16 rounded bg-slate-200/70 dark:bg-white/[0.08]" />
+                    <div className="h-3 w-14 rounded bg-slate-200/70 dark:bg-white/[0.08]" />
                   </div>
+                  <div className="h-4 w-4/5 rounded bg-slate-200/70 dark:bg-white/[0.08]" />
+                  <div className="h-3 w-1/2 rounded bg-slate-200/60 dark:bg-white/[0.05]" />
                 </div>
-              ))
-            ) : recent.length === 0 ? (
-              <div className="px-5 py-10 text-center text-xs text-slate-500">
-                No tickets match this filter.
-              </div>
-            ) : recent.map((tk, i) => (
-              <button
-                key={tk.id}
-                type="button"
-                onClick={() => onOpenTicket(tk.id)}
-                style={{ animationDelay: `${i * 35}ms` }}
-                className="animate-row group flex w-full items-center gap-4 px-5 py-3.5 text-left hover:bg-slate-50/90 dark:hover:bg-white/[0.03] transition-colors"
-              >
-                <span className="hidden sm:inline-block w-[72px] shrink-0 font-mono text-xs font-medium text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors nx-tabular">
-                  {tk.ticket_code}
-                </span>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
-                      {tk.subject}
-                    </span>
-                    <SafetyBadge severity={tk.safety_severity} />
+              ))}
+            </div>
+          ) : recent.length === 0 ? (
+            <div className="nx-card px-5 py-10 text-center text-xs text-slate-500">
+              No tickets match this filter.
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 gap-3">
+              {recent.map((tk, i) => (
+                <button
+                  key={tk.id}
+                  type="button"
+                  onClick={() => onOpenTicket(tk.id)}
+                  style={{ animationDelay: `${i * 40}ms` }}
+                  className="animate-row nx-card-interactive nx-press group flex flex-col justify-between gap-3 p-4 text-left"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors nx-tabular">
+                        {tk.ticket_code}
+                      </span>
+                      <SlaPill sla={tk.sla} live />
+                    </div>
+                    <div className="space-y-1.5">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">
+                        {tk.subject}
+                      </h3>
+                      {tk.safety_severity && tk.safety_severity !== 'none' && (
+                        <div><SafetyBadge severity={tk.safety_severity} /></div>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="sm:hidden font-mono text-[11px]">{tk.ticket_code}</span>
-                    <span>{t(`categories.${tk.category}`, tk.category)}</span>
-                    <span className="text-slate-300 dark:text-slate-700">·</span>
-                    <PriorityBadge priority={tk.priority} />
-                    <span className="text-slate-300 dark:text-slate-700">·</span>
-                    <StatusBadge status={tk.status} />
-                    {tk.message_count > 0 && (
-                      <>
-                        <span className="text-slate-300 dark:text-slate-700">·</span>
+
+                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 dark:border-white/[0.07]">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 min-w-0">
+                      <span className="font-medium text-slate-600 dark:text-slate-300">{t(`categories.${tk.category}`, tk.category)}</span>
+                      <span className="text-slate-300 dark:text-slate-700">·</span>
+                      <PriorityBadge priority={tk.priority} />
+                      <span className="text-slate-300 dark:text-slate-700">·</span>
+                      <StatusBadge status={tk.status} />
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {tk.message_count > 0 && (
                         <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
                           <MessageSquare className="w-3 h-3" />{tk.message_count}
                         </span>
-                      </>
-                    )}
+                      )}
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-700 dark:group-hover:text-slate-300" />
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <SlaPill sla={tk.sla} live />
-                  <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
-                </div>
-              </button>
-            ))}
-          </div>
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="lg:col-span-4 nx-card overflow-hidden">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Home, Sparkles, MessageSquareText, Ticket, BookOpen, BarChart3, Radar, Shield,
-  Bell, Settings, LogOut, Menu, X, Search, Globe, Sun, Moon, FlaskConical, Users, ChevronDown,
+  Bell, Settings, LogOut, Menu, X, Search, Globe, Sun, Moon, FlaskConical, Users, ChevronDown, HelpCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useRealtime } from '../context/RealtimeContext.jsx';
@@ -10,6 +10,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { BrandMark } from './BrandMark.jsx';
 import { CommandPalette } from './CommandPalette.jsx';
+import { OnboardingTour } from './OnboardingTour.jsx';
 
 export function Shell({ route, onNavigate, children }) {
   const { user, demoAccounts, badges, switchDemo, logout } = useAuth();
@@ -20,6 +21,23 @@ export function Shell({ route, onNavigate, children }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+
+  // Auto-show role-tailored welcome walkthrough on first login for each user/role
+  useEffect(() => {
+    if (!user?.id || !user?.role) return;
+    const key = `acevector_tour_seen_${user.id}_${user.role}`;
+    if (!localStorage.getItem(key)) {
+      setTourOpen(true);
+    }
+  }, [user?.id, user?.role]);
+
+  const closeTour = () => {
+    if (user?.id && user?.role) {
+      localStorage.setItem(`acevector_tour_seen_${user.id}_${user.role}`, '1');
+    }
+    setTourOpen(false);
+  };
 
   const isStaff = user?.role === 'AGENT' || user?.role === 'ADMIN';
   const isAdmin = user?.role === 'ADMIN';
@@ -209,6 +227,16 @@ export function Shell({ route, onNavigate, children }) {
               </div>
             )}
 
+            <button
+              type="button"
+              onClick={() => setTourOpen(true)}
+              aria-label={locale === 'hi' ? 'गाइड खोलें' : 'How to use guide'}
+              title={locale === 'hi' ? 'गाइड खोलें' : 'Portal guide'}
+              className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.04] p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.08] transition"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+
             <button type="button" onClick={toggleTheme} aria-label="Toggle theme" className="rounded-xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.04] p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.08] transition">
               {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -251,6 +279,7 @@ export function Shell({ route, onNavigate, children }) {
       </nav>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} navItems={navItems} onNavigate={go} />
+      <OnboardingTour open={tourOpen} onClose={closeTour} user={user} locale={locale} onNavigate={go} />
     </div>
   );
 }

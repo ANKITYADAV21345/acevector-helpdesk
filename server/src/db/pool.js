@@ -7,6 +7,11 @@ export const pool = mysql.createPool({
   user: env.mysql.user,
   password: env.mysql.password,
   database: env.mysql.database,
+
+  ssl: env.isProd
+    ? { minVersion: 'TLSv1.2' }
+    : undefined,
+
   waitForConnections: true,
   connectionLimit: 12,
   queueLimit: 0,

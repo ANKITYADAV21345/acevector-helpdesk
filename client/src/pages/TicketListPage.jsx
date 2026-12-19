@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Search, ArrowUpDown, Download, ChevronLeft, ChevronRight, Paperclip, MessageSquare, ShieldAlert, Radio } from 'lucide-react';
+import { Search, ArrowUpDown, Download, ChevronLeft, ChevronRight, Paperclip, MessageSquare, ShieldAlert, Radio, LayoutGrid, List } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useRealtime } from '../context/RealtimeContext.jsx';
@@ -34,6 +34,7 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
   const [sortBy, setSortBy] = useState('created_at');
   const [sortDir, setSortDir] = useState('desc');
   const [page, setPage] = useState(1);
+  const [viewMode, setViewMode] = useState('cards'); // cards | table
   const [selected, setSelected] = useState([]);
   const [bulkStatus, setBulkStatus] = useState('');
   const [bulkPriority, setBulkPriority] = useState('');
@@ -152,7 +153,31 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
               <button key={id} type="button" onClick={() => { setStatus(id); setPage(1); }} className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${status === id ? 'bg-slate-200/80 dark:bg-white/[0.12] text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/[0.05]'}`}>{lbl}</button>
             ))}
           </div>
-          {isFiltered && <button type="button" onClick={clear} className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">{t('common.clearFilters')}</button>}
+          <div className="flex items-center gap-2">
+            {isFiltered && <button type="button" onClick={clear} className="text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">{t('common.clearFilters')}</button>}
+            <div className="inline-flex rounded-md bg-slate-100 dark:bg-white/[0.06] p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('cards')}
+                aria-label="Card view"
+                title="Card view"
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium transition ${viewMode === 'cards' ? 'bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Cards</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                aria-label="Table view"
+                title="Table view"
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium transition ${viewMode === 'table' ? 'bg-white dark:bg-obsidian-900 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}
+              >
+                <List className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Table</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2">
@@ -180,6 +205,77 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
         <EmptyState isFiltered={isFiltered} onClear={clear} />
       ) : (
         <>
+          {/* Card Grid View (Default for All Portals) */}
+          {viewMode === 'cards' ? (
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+              {tickets.map((tk, i) => {
+                const isSel = selected.includes(tk.id);
+                return (
+                  <div
+                    key={tk.id}
+                    style={{ animationDelay: `${i * 30}ms` }}
+                    className={`animate-row nx-card-interactive nx-press group flex flex-col justify-between gap-3 p-4 ${isSel ? 'ring-2 ring-slate-900 dark:ring-white/60' : ''}`}
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {isStaff && (
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${tk.ticket_code}`}
+                              checked={isSel}
+                              onChange={() => setSelected((p) => (p.includes(tk.id) ? p.filter((x) => x !== tk.id) : [...p, tk.id]))}
+                              className="rounded border-slate-300 text-slate-900 shrink-0"
+                            />
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => onOpenTicket(tk.id)}
+                            className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition"
+                          >
+                            {tk.ticket_code}
+                          </button>
+                        </div>
+                        <SlaPill sla={tk.sla} live />
+                      </div>
+
+                      <button type="button" onClick={() => onOpenTicket(tk.id)} className="block w-full text-left space-y-1.5">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2 group-hover:text-slate-950 dark:group-hover:text-white">
+                          {tk.subject}
+                        </h3>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          {tk.requester_name} · {tk.requester_team}
+                        </p>
+                        {tk.safety_severity && tk.safety_severity !== 'none' && (
+                          <div className="pt-0.5"><SafetyBadge severity={tk.safety_severity} /></div>
+                        )}
+                      </button>
+                    </div>
+
+                    <button type="button" onClick={() => onOpenTicket(tk.id)} className="w-full text-left pt-2.5 border-t border-slate-200/70 dark:border-white/[0.07] space-y-2">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                        <span className="font-medium text-slate-600 dark:text-slate-300">{t(`categories.${tk.category}`, tk.category)}</span>
+                        <span className="text-slate-300 dark:text-slate-700">·</span>
+                        <PriorityBadge priority={tk.priority} />
+                        <span className="text-slate-300 dark:text-slate-700">·</span>
+                        <StatusBadge status={tk.status} />
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                        <span className="truncate">
+                          {tk.owner_name ? `Assigned: ${tk.owner_name}` : t('detail.unassigned')}
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {tk.message_count > 0 && <span className="inline-flex items-center gap-0.5"><MessageSquare className="w-3 h-3" />{tk.message_count}</span>}
+                          {tk.attachment_count > 0 && <span className="inline-flex items-center gap-0.5"><Paperclip className="w-3 h-3" />{tk.attachment_count}</span>}
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-700 dark:group-hover:text-slate-300" />
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
           <div className="hidden md:block nx-card overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-obsidian-800/60 text-xs font-semibold text-slate-500">
@@ -218,7 +314,9 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
               </tbody>
             </table>
           </div>
+          )}
 
+          {viewMode === 'table' && (
           <div className="md:hidden space-y-2.5">
             {tickets.map((tk) => (
               <button key={tk.id} type="button" onClick={() => onOpenTicket(tk.id)} className="nx-card w-full p-4 text-left space-y-2">
@@ -228,6 +326,7 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
               </button>
             ))}
           </div>
+          )}
 
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span>{t('tickets.page')} <strong>{pagination.page}</strong> / {pagination.total_pages} · <strong>{pagination.total}</strong> {t('tickets.records')}</span>
