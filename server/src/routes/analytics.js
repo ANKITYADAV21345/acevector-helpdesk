@@ -68,7 +68,7 @@ router.get('/', requirePermission('analytics.view'), asyncHandler(async (req, re
             ROUND(AVG(CASE WHEN tk.resolved_at IS NOT NULL THEN TIMESTAMPDIFF(MINUTE, tk.created_at, tk.resolved_at) / 60 END), 1) AS avg_hours,
             ROUND(AVG(tk.csat_rating), 2) AS avg_csat
        FROM users u LEFT JOIN teams t ON t.id = u.team_id LEFT JOIN tickets tk ON tk.assigned_owner_id = u.id ${range.sql}
-      WHERE u.role = 'AGENT' GROUP BY u.id ORDER BY resolved_count DESC, open_count DESC`
+      WHERE u.role = 'AGENT' GROUP BY u.id, u.name, t.name ORDER BY resolved_count DESC, open_count DESC`
   );
   const [recentSweeps] = await pool.query(
     `SELECT es.*, u.name AS actor_name FROM escalation_sweeps es LEFT JOIN users u ON u.id = es.triggered_by ORDER BY es.created_at DESC LIMIT 5`

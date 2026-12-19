@@ -72,10 +72,14 @@ export function RuleSimulatorPage() {
 
           <PipelineVisualizer pipeline={result.pipeline} engine="fallback" />
 
-          <div className="nx-card p-5 space-y-2">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('simulator.jsonTitle')}</div>
-            <pre className="rounded-xl bg-obsidian-950 text-teal-200 p-4 text-[11px] overflow-x-auto max-h-80">{JSON.stringify(result, null, 2)}</pre>
-          </div>
+          <details className="nx-card overflow-hidden">
+            <summary className="cursor-pointer select-none px-5 py-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50/70 dark:hover:bg-white/[0.03] transition">
+              {t('simulator.jsonTitle')} (click to expand)
+            </summary>
+            <div className="p-4 pt-0">
+              <pre className="rounded-xl bg-obsidian-950 text-teal-200 p-4 text-[11px] overflow-x-auto max-h-80">{JSON.stringify(result, null, 2)}</pre>
+            </div>
+          </details>
         </div>
       )}
     </div>

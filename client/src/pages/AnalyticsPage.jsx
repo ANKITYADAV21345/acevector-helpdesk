@@ -93,11 +93,11 @@ export function AnalyticsPage() {
           { l: t('analytics.total'), v: kpis.total_tickets, s: `${kpis.resolved_tickets} resolved`, c: '' },
           { l: t('analytics.open'), v: kpis.open_tickets, s: `${kpis.sla_breached_open} breached`, c: kpis.sla_breached_open > 0 ? 'text-rose-600 dark:text-rose-400' : '' },
           { l: t('analytics.slaComp'), v: `${kpis.sla_compliance_pct}%`, s: `${kpis.escalated_total} escalated`, c: 'text-teal-600 dark:text-teal-400' },
-          { l: t('analytics.safety'), v: kpis.safety_critical_total, s: 'Hard-rule Critical', c: 'text-rose-600 dark:text-rose-400', icon: ShieldAlert },
-          { l: t('analytics.avgRes'), v: kpis.avg_resolution_hours == null ? '—' : `${kpis.avg_resolution_hours}h`, s: 'Live average', c: '' },
+          { l: t('analytics.safety'), v: kpis.safety_critical_total, s: 'Marked urgent', c: 'text-red-600 dark:text-red-400', icon: ShieldAlert },
+          { l: t('analytics.avgRes'), v: kpis.avg_resolution_hours == null ? '—' : `${kpis.avg_resolution_hours}h`, s: 'Average time', c: '' },
           { l: t('analytics.csat'), v: kpis.avg_csat == null ? '—' : `${kpis.avg_csat}/5`, s: `${kpis.csat_count} ratings`, c: 'text-amber-600 dark:text-amber-400' },
-          { l: t('analytics.deflection'), v: `${kpis.ai_deflection_pct}%`, s: `${kpis.ai_total_interactions} AI logs`, c: 'text-violet-600 dark:text-violet-400', icon: Sparkles },
-          { l: 'Gemini / Fallback', v: `${kpis.ai_gemini_count} / ${kpis.ai_fallback_count}`, s: 'Provenance split', c: 'text-teal-600 dark:text-teal-400', icon: Cpu },
+          { l: t('analytics.deflection'), v: `${kpis.ai_deflection_pct}%`, s: `${kpis.ai_total_interactions} helper replies`, c: 'text-slate-700 dark:text-slate-200', icon: Sparkles },
+          { l: 'Helper Mode Split', v: `${kpis.ai_gemini_count} / ${kpis.ai_fallback_count}`, s: 'AI / Auto rules', c: 'text-slate-700 dark:text-slate-200', icon: Cpu },
         ].map((k) => {
           const Icon = k.icon;
           return (

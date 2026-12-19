@@ -56,13 +56,16 @@ export function SafetyBadge({ severity }) {
   if (!severity || severity === 'none') return null;
   const crit = severity === 'critical';
   return (
-    <span className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap ${
-      crit
-        ? 'bg-red-50 text-red-700 border-red-200/90 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/25'
-        : 'bg-amber-50 text-amber-800 border-amber-200/90 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/25'
-    }`}>
-      <ShieldAlert className="w-2.5 h-2.5 shrink-0" />
-      {crit ? 'Safety Flag' : 'Advisory'}
+    <span
+      title={crit ? 'Marked urgent for safety — team notified immediately' : 'Extra care recommended'}
+      className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold tracking-tight whitespace-nowrap ${
+        crit
+          ? 'bg-red-50 text-red-700 border-red-200/90 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/25'
+          : 'bg-amber-50 text-amber-800 border-amber-200/90 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/25'
+      }`}
+    >
+      <ShieldAlert className="w-2.5 h-2.5 shrink-0" aria-hidden="true" />
+      {crit ? 'Urgent Safety' : 'Heads Up'}
     </span>
   );
 }
@@ -110,38 +113,38 @@ export function SlaPill({ sla, live = false }) {
   if (!sla) return null;
   if (sla.state === 'met') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-        <CheckCircle2 className="w-3.5 h-3.5" />Met
+      <span title="Resolved on time" className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />On time
       </span>
     );
   }
   if (sla.state === 'missed') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400 whitespace-nowrap">
-        <AlertTriangle className="w-3.5 h-3.5" />Missed
+      <span title="Finished past target time" className="inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400 whitespace-nowrap">
+        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />Late
       </span>
     );
   }
 
   const diffMs = sla.due_at ? new Date(sla.due_at).getTime() - now : sla.remaining_minutes * 60000;
-  const label = `${diffMs < 0 ? '-' : ''}${fmtDiff(diffMs)}`;
+  const label = fmtDiff(diffMs);
   if (diffMs < 0) {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-red-700 dark:text-red-400 whitespace-nowrap nx-tabular" title="SLA overdue">
-        <AlertTriangle className="w-3 h-3" />{label}
+      <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-red-700 dark:text-red-400 whitespace-nowrap nx-tabular" title="Past target response time">
+        <AlertTriangle className="w-3 h-3" aria-hidden="true" />{label} overdue
       </span>
     );
   }
   if (sla.state === 'at_risk') {
     return (
-      <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-amber-700 dark:text-amber-400 whitespace-nowrap nx-tabular" title="SLA at risk">
-        <Clock className="w-3 h-3" />{label}
+      <span className="inline-flex items-center gap-1 font-mono text-xs font-medium text-amber-700 dark:text-amber-400 whitespace-nowrap nx-tabular" title="Due soon">
+        <Clock className="w-3 h-3" aria-hidden="true" />Due in {label}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 font-mono text-xs font-normal text-slate-500 dark:text-slate-400 whitespace-nowrap nx-tabular">
-      <Clock className="w-3 h-3 text-slate-400" />{label}
+    <span className="inline-flex items-center gap-1 font-mono text-xs font-normal text-slate-500 dark:text-slate-400 whitespace-nowrap nx-tabular" title="Target time remaining">
+      <Clock className="w-3 h-3 text-slate-400" aria-hidden="true" />{label} left
     </span>
   );
 }

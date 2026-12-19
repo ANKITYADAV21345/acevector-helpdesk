@@ -46,24 +46,24 @@ export function Shell({ route, onNavigate, children }) {
 
   const navItems = isStaff
     ? [
-        ...(isAdmin ? [{ id: 'admin', label: t('nav.admin'), short: t('nav.shortAdmin'), icon: Shield, group: 'WORKSPACE' }] : []),
-        { id: 'tickets', label: t('nav.queue'), short: t('nav.shortQueue'), icon: Ticket, badge: badges.open_tickets, alertDot: badges.critical_safety > 0, group: 'WORKSPACE' },
-        { id: 'analytics', label: t('nav.analytics'), short: t('nav.shortOps'), icon: BarChart3, group: 'WORKSPACE' },
-        { id: 'radar', label: t('nav.radar'), short: t('nav.shortRadar'), icon: Radar, group: 'WORKSPACE' },
-        { id: 'kb', label: t('nav.kb'), short: t('nav.shortKb'), icon: BookOpen, group: 'RESOURCES' },
-        { id: 'intake', label: t('nav.intake'), short: t('nav.shortIntake'), icon: Sparkles, group: 'TOOLS' },
-        ...(isAdmin ? [{ id: 'simulator', label: t('nav.simulator'), short: 'Sim', icon: FlaskConical, group: 'TOOLS' }] : []),
-        { id: 'notifications', label: t('nav.notifications'), short: t('nav.notifications'), icon: Bell, badge: badges.unread_notifications, group: 'SYSTEM' },
-        { id: 'settings', label: t('nav.settings'), short: t('nav.settings'), icon: Settings, group: 'SYSTEM' },
+        ...(isAdmin ? [{ id: 'admin', label: t('nav.admin'), short: t('nav.shortAdmin'), icon: Shield, group: 'MANAGE' }] : []),
+        { id: 'tickets', label: t('nav.queue'), short: t('nav.shortQueue'), icon: Ticket, badge: badges.open_tickets, alertDot: badges.critical_safety > 0, group: 'DAILY WORK' },
+        { id: 'analytics', label: t('nav.analytics'), short: t('nav.shortOps'), icon: BarChart3, group: 'DAILY WORK' },
+        { id: 'radar', label: t('nav.radar'), short: t('nav.shortRadar'), icon: Radar, group: 'DAILY WORK' },
+        { id: 'kb', label: t('nav.kb'), short: t('nav.shortKb'), icon: BookOpen, group: 'HELP & TOOLS' },
+        { id: 'intake', label: t('nav.intake'), short: t('nav.shortIntake'), icon: Sparkles, group: 'HELP & TOOLS' },
+        ...(isAdmin ? [{ id: 'simulator', label: t('nav.simulator'), short: 'Rules', icon: FlaskConical, group: 'MANAGE' }] : []),
+        { id: 'notifications', label: t('nav.notifications'), short: t('nav.notifications'), icon: Bell, badge: badges.unread_notifications, group: 'ACCOUNT' },
+        { id: 'settings', label: t('nav.settings'), short: t('nav.settings'), icon: Settings, group: 'ACCOUNT' },
       ]
     : [
-        { id: 'home', label: t('nav.home'), short: t('nav.shortHome'), icon: Home, group: 'WORKSPACE' },
-        { id: 'intake', label: t('nav.intake'), short: t('nav.shortIntake'), icon: Sparkles, group: 'WORKSPACE' },
-        { id: 'assistant', label: t('nav.assistant'), short: 'AI', icon: MessageSquareText, group: 'WORKSPACE' },
-        { id: 'tickets', label: t('nav.tickets'), short: t('nav.shortTickets'), icon: Ticket, badge: badges.open_tickets, alertDot: badges.awaiting_confirmation > 0, group: 'WORKSPACE' },
+        { id: 'home', label: t('nav.home'), short: t('nav.shortHome'), icon: Home, group: 'MENU' },
+        { id: 'intake', label: t('nav.intake'), short: t('nav.shortIntake'), icon: Sparkles, group: 'MENU' },
+        { id: 'tickets', label: t('nav.tickets'), short: t('nav.shortTickets'), icon: Ticket, badge: badges.open_tickets, alertDot: badges.awaiting_confirmation > 0, group: 'MENU' },
+        { id: 'assistant', label: t('nav.assistant'), short: 'Help', icon: MessageSquareText, group: 'MENU' },
         { id: 'kb', label: t('nav.kb'), short: t('nav.shortKb'), icon: BookOpen, group: 'RESOURCES' },
-        { id: 'notifications', label: t('nav.notifications'), short: t('nav.notifications'), icon: Bell, badge: badges.unread_notifications, group: 'SYSTEM' },
-        { id: 'settings', label: t('nav.settings'), short: t('nav.settings'), icon: Settings, group: 'SYSTEM' },
+        { id: 'notifications', label: t('nav.notifications'), short: t('nav.notifications'), icon: Bell, badge: badges.unread_notifications, group: 'ACCOUNT' },
+        { id: 'settings', label: t('nav.settings'), short: t('nav.settings'), icon: Settings, group: 'ACCOUNT' },
       ];
 
   const mobileTabs = isStaff ? [navItems[0], navItems[1], navItems[2], navItems[3]] : [navItems[0], navItems[1], navItems[3], navItems[4]];
@@ -215,7 +215,7 @@ export function Shell({ route, onNavigate, children }) {
                 </button>
                 {switcherOpen && (
                   <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-obsidian-900 shadow-2xl p-2 z-50 animate-fade">
-                    <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">1-Click Evaluator Switch</div>
+                    <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Switch Demo Role</div>
                     {demoAccounts.map((acc) => (
                       <button key={acc.id} type="button" onClick={() => handleSwitch(acc)} className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition ${acc.email === user?.email ? 'bg-teal-50 dark:bg-teal-500/15 text-teal-800 dark:text-teal-300 font-bold' : 'hover:bg-slate-100 dark:hover:bg-white/[0.05] text-slate-700 dark:text-slate-200'}`}>
                         <span className="truncate">{acc.name}</span>

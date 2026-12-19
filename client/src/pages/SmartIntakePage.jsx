@@ -137,12 +137,12 @@ export function SmartIntakePage({ initialPrompt = '', onClearInitialPrompt, onTi
     <div className="space-y-5 animate-fade">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold">{t('intake.title')}</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{t('intake.sub')}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">{t('intake.title')}</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{t('intake.sub')}</p>
         </div>
-        <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-obsidian-900 p-1 self-start">
-          <button type="button" onClick={() => setTab('chat')} className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${tab === 'chat' ? 'bg-obsidian-950 dark:bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}><Sparkles className="w-3.5 h-3.5" />{t('intake.chatTab')}</button>
-          <button type="button" onClick={() => setTab('form')} className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${tab === 'form' ? 'bg-obsidian-950 dark:bg-teal-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}><FileText className="w-3.5 h-3.5" />{t('intake.formTab')}</button>
+        <div className="inline-flex rounded-lg border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0d131f] p-1 self-start">
+          <button type="button" onClick={() => setTab('chat')} className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition ${tab === 'chat' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'text-slate-600 dark:text-slate-300'}`}><Sparkles className="w-3.5 h-3.5" />{t('intake.chatTab')}</button>
+          <button type="button" onClick={() => setTab('form')} className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium transition ${tab === 'form' ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'text-slate-600 dark:text-slate-300'}`}><FileText className="w-3.5 h-3.5" />{t('intake.formTab')}</button>
         </div>
       </div>
 
@@ -155,8 +155,25 @@ export function SmartIntakePage({ initialPrompt = '', onClearInitialPrompt, onTi
         </div>
       )}
 
-      {/* Interactive 4-Stage Pipeline */}
-      <PipelineVisualizer pipeline={activePipeline} engine={tab === 'chat' ? analysis?.engine : preview.triage?.engine} latencyMs={analysis?.latency_ms} />
+      {/* Friendly routing reassurance for employees; expandable 4-stage pipeline for Admins only */}
+      {user?.role === 'ADMIN' && activePipeline?.length > 0 && (
+        <details className="nx-card overflow-hidden">
+          <summary className="cursor-pointer select-none px-5 py-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50/70 dark:hover:bg-white/[0.03] transition">
+            Technical details (Admin only) — View auto-routing steps
+          </summary>
+          <div className="p-4 pt-0">
+            <PipelineVisualizer pipeline={activePipeline} engine={tab === 'chat' ? analysis?.engine : preview.triage?.engine} latencyMs={analysis?.latency_ms} />
+          </div>
+        </details>
+      )}
+      {user?.role !== 'ADMIN' && activePipeline?.length > 0 && (
+        <div className="nx-card px-4 py-3 text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <span>
+            This looks like a <strong className="text-slate-900 dark:text-white">{t(`categories.${category}`, category)}</strong> request — we will mark it <strong className="text-slate-900 dark:text-white">{t(`priority.${priority}`, priority)}</strong> and send it to the right team.
+          </span>
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-4">
@@ -166,7 +183,7 @@ export function SmartIntakePage({ initialPrompt = '', onClearInitialPrompt, onTi
                 <div className="flex items-center gap-3">
                   {analysis && <CompletenessRing value={analysis.completeness} size={46} />}
                   <div>
-                    <div className="text-xs font-bold">{t('intake.chatTab')} {analysis && <EngineBadge engine={analysis.engine} latencyMs={analysis.latency_ms} />}</div>
+                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">{t('intake.completeness')} {analysis && user?.role === 'ADMIN' && <EngineBadge engine={analysis.engine} latencyMs={analysis.latency_ms} />}</div>
                     {analysis?.missing_details?.length > 0 && (
                       <div className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">{t('intake.missing')}: {analysis.missing_details.join(', ')}</div>
                     )}

@@ -8,9 +8,9 @@ router.use(authenticate);
 
 router.get('/', asyncHandler(async (_req, res) => {
   const [rows] = await pool.query(
-    `SELECT t.*, COUNT(CASE WHEN tk.status IN ('Open','In Progress','Waiting on Employee') THEN 1 END) AS open_tickets
-       FROM teams t LEFT JOIN tickets tk ON tk.assigned_team_id = t.id
-      GROUP BY t.id
+    `SELECT t.*,
+            (SELECT COUNT(*) FROM tickets tk WHERE tk.assigned_team_id = t.id AND tk.status IN ('Open','In Progress','Waiting on Employee')) AS open_tickets
+       FROM teams t
       ORDER BY FIELD(t.category_key, 'IT','HR','Payroll','Facilities','Finance','General'), t.name ASC`
   );
   res.json({ teams: rows });

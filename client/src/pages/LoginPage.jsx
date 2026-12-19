@@ -70,16 +70,16 @@ export function LoginPage() {
 
         <div className="relative z-10 flex items-center justify-between">
           <BrandMark light />
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-            MySQL · Gemini Fallback Chain
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-slate-200 backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Support Desk Available
           </span>
         </div>
 
         <div className="relative z-10 max-w-2xl space-y-8 my-8">
           <div className="space-y-4">
-            <div className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.05] px-2.5 py-1 text-[11px] font-medium text-slate-300">
-              AceVector · AI Employee Helpdesk
+            <div className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-slate-200">
+              AceVector · Employee Helpdesk
             </div>
             <h1 className="font-display text-4xl xl:text-[3.1rem] font-extrabold tracking-[-0.03em] leading-[1.06] text-white">
               {t('auth.heroTitle')}
@@ -87,49 +87,33 @@ export function LoginPage() {
             <p className="text-[15px] text-slate-400 leading-relaxed max-w-xl">{t('auth.heroSub')}</p>
           </div>
 
-          {/* Live Architectural Product Preview Card */}
-          <div className="rounded-2xl border border-white/10 bg-[#0C1323]/90 backdrop-blur-md p-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] space-y-4">
-            <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="font-mono font-bold text-teal-400">NXR-1001</span>
-                <span className="text-slate-500">·</span>
-                <span className="font-semibold text-slate-200">Suspected phishing link &amp; account audit</span>
-              </div>
-              <span className="rounded-full bg-rose-500/20 border border-rose-500/30 px-2 py-0.5 text-[10px] font-bold text-rose-300">SAFETY CRITICAL</span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 text-[11px]">
+          {/* Friendly Visual Preview Card (zero tech jargon) */}
+          <div className="rounded-xl border border-white/10 bg-[#0b1019]/85 backdrop-blur-md p-5 space-y-4">
+            <div className="text-xs font-medium text-slate-300">How it works — 4 simple steps</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               {[
-                { icon: ShieldAlert, label: 'Safety Sentinel', val: 'Phishing override', cls: 'border-rose-500/30 bg-rose-500/10 text-rose-200' },
-                { icon: Layers, label: 'Category Rule', val: 'IT Security', cls: 'border-teal-500/30 bg-teal-500/10 text-teal-200' },
-                { icon: Gauge, label: 'SLA Target', val: '2h Critical', cls: 'border-violet-500/30 bg-violet-500/10 text-violet-200' },
-              ].map((s) => {
-                const Icon = s.icon;
-                return (
-                  <div key={s.label} className={`rounded-xl border p-2.5 ${s.cls}`}>
-                    <div className="flex items-center gap-1 opacity-75 text-[10px] font-semibold"><Icon className="w-3 h-3" />{s.label}</div>
-                    <div className="font-bold mt-0.5 truncate">{s.val}</div>
-                  </div>
-                );
-              })}
+                { num: '1', label: 'Submitted', sub: 'Report your issue' },
+                { num: '2', label: 'Under Review', sub: 'Sent to right team' },
+                { num: '3', label: 'In Progress', sub: 'Live replies & help' },
+                { num: '4', label: 'Resolved', sub: 'Confirm when fixed' },
+              ].map((s) => (
+                <div key={s.num} className="rounded-lg border border-white/[0.08] bg-white/[0.04] p-3 space-y-1">
+                  <div className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold text-white">{s.num}</div>
+                  <div className="font-semibold text-white">{s.label}</div>
+                  <div className="text-[11px] text-slate-400">{s.sub}</div>
+                </div>
+              ))}
             </div>
-
-            <div className="grid grid-cols-2 gap-2.5 text-[11px]">
-              <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold text-rose-300"><Ban className="w-3.5 h-3.5" />Do NOT Repeat</div>
-                <div className="text-slate-300">Password reset already completed</div>
-              </div>
-              <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3 space-y-1">
-                <div className="flex items-center gap-1.5 font-bold text-teal-300"><CheckCircle2 className="w-3.5 h-3.5" />Next Best Action</div>
-                <div className="text-slate-300">Revoke sessions &amp; audit MFA</div>
-              </div>
+            <div className="grid grid-cols-2 gap-2.5 text-xs pt-1 border-t border-white/[0.07]">
+              <div className="flex items-center gap-2 text-slate-300"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />Instant English &amp; Hindi support</div>
+              <div className="flex items-center gap-2 text-slate-300"><ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />Urgent safety issues prioritized</div>
             </div>
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between text-xs text-slate-500">
+        <div className="relative z-10 flex items-center justify-between text-xs text-slate-400">
           <span>{t('brand.proto')}</span>
-          <span className="font-mono text-[11px] text-slate-600">React · Express · MySQL 9.7</span>
+          <span>IT · HR · Payroll · Office Support</span>
         </div>
       </div>
 

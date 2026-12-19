@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { CategoryBadge, PriorityBadge, SafetyBadge, SlaPill, StatusBadge } from '../components/Badges.jsx';
 import { AnimatedNumber } from '../components/AnimatedNumber.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
+import { TicketProgress } from '../components/TicketProgress.jsx';
 
 const CATEGORIES = ['IT', 'HR', 'Payroll', 'Facilities', 'Finance', 'General'];
 const PRIORITIES = ['Critical', 'High', 'Medium', 'Low'];
@@ -110,7 +111,7 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
               <span className={`inline-block h-1.5 w-1.5 rounded-full ${connected ? 'bg-emerald-500 text-emerald-500 nx-live-ring' : 'bg-amber-400'}`} />{connected ? 'Live' : 'Sync'}
             </span>
           </div>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{t('tickets.sub')}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{isStaff ? t('tickets.queueSub') : t('tickets.mySub')}</p>
         </div>
         <div className="flex gap-2">
           {isStaff && <button type="button" onClick={exportCsv} className="nx-btn-ghost py-2 text-xs"><Download className="w-3.5 h-3.5" />{t('common.exportCsv')}</button>}
@@ -202,7 +203,11 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
       </div>
 
       {loading ? <div className="nx-card p-10 text-center text-sm text-slate-500">{t('common.loading')}</div> : tickets.length === 0 ? (
-        <EmptyState isFiltered={isFiltered} onClear={clear} />
+        <EmptyState
+          isFiltered={isFiltered}
+          onClear={clear}
+          action={!isFiltered && <button type="button" onClick={() => onNavigate('intake')} className="nx-btn-primary text-xs">{t('home.actionReportTitle')}</button>}
+        />
       ) : (
         <>
           {/* Card Grid View (Default for All Portals) */}
@@ -249,6 +254,7 @@ export function TicketListPage({ onOpenTicket, onNavigate }) {
                         {tk.safety_severity && tk.safety_severity !== 'none' && (
                           <div className="pt-0.5"><SafetyBadge severity={tk.safety_severity} /></div>
                         )}
+                        <div className="pt-1.5"><TicketProgress ticket={tk} compact /></div>
                       </button>
                     </div>
 

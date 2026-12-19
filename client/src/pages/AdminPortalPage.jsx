@@ -265,11 +265,11 @@ export function AdminPortalPage({ initialTab = 'overview', onNavigate, onOpenTic
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-slate-400">
-              AceVector · Admin Portal
+              AceVector · Admin Control Center
             </div>
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Governance, Access & Operations</h1>
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">People, Teams &amp; Helpdesk Settings</h1>
             <p className="text-xs sm:text-sm text-slate-400 max-w-2xl">
-              Single MySQL backend connected live to Employee & Support Agent portals. Every change writes an audit trail and enforces RBAC on the server.
+              Manage staff accounts, support teams, response goals, request topics, help guides, and full activity history in one place.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -348,25 +348,30 @@ export function AdminPortalPage({ initialTab = 'overview', onNavigate, onOpenTic
                 </button>
               </div>
 
-              <div className="nx-card p-5 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div className="space-y-0.5">
-                  <div className="font-bold">AI Fallback Chain & Guardrails</div>
-                  <div className="text-slate-500">{system.fallback_chain.join(' → ')} · Database: {system.database_engine} · Alerts: In-app only (zero real emails)</div>
+              <details className="nx-card overflow-hidden">
+                <summary className="cursor-pointer select-none px-5 py-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50/70 dark:hover:bg-white/[0.03] transition">
+                  Technical Details &amp; Demo Reset (Admin only)
+                </summary>
+                <div className="px-5 pb-5 pt-2 flex flex-wrap items-center justify-between gap-3 text-xs border-t border-slate-100 dark:border-white/[0.06]">
+                  <div className="space-y-0.5">
+                    <div className="font-semibold text-slate-800 dark:text-slate-200">System Health &amp; Helper Engine</div>
+                    <div className="text-slate-500">{system.fallback_chain.join(' → ')} · Database: {system.database_engine} · Notifications: In-app only (no external emails)</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!window.confirm('Reset all demo data to fresh seeded state?')) return;
+                      await apiRequest('/admin/reset-demo', { method: 'POST' });
+                      await loadAll();
+                      await refreshMe();
+                      toast.push('Sample data reset successfully.', 'success');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 font-medium text-rose-700 dark:text-rose-200"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Reset Sample Data
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (!window.confirm('Reset all demo data to fresh seeded state?')) return;
-                    await apiRequest('/admin/reset-demo', { method: 'POST' });
-                    await loadAll();
-                    await refreshMe();
-                    toast.push('Demo dataset reset cleanly.', 'success');
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-2 font-semibold text-rose-700 dark:text-rose-200"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" /> Reset Demo Data
-                </button>
-              </div>
+              </details>
             </div>
           )}
 

@@ -60,11 +60,16 @@ export function SettingsPage() {
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400"><Shield className="w-4 h-4" />{t('settings.adminOnly')}</div>
 
           {system && (
-            <section className="nx-card p-5 grid sm:grid-cols-3 gap-3 text-xs">
-              <div className="nx-subtle p-3.5"><div className="flex items-center gap-1.5 text-slate-500">{system.ai_mode === 'gemini' ? <Sparkles className="w-3.5 h-3.5 text-violet-500" /> : <Cpu className="w-3.5 h-3.5 text-teal-500" />}AI Chain</div><div className="font-bold mt-1">{system.fallback_chain.join(' → ')}</div></div>
-              <div className="nx-subtle p-3.5"><div className="flex items-center gap-1.5 text-slate-500"><Database className="w-3.5 h-3.5 text-teal-500" />Database</div><div className="font-bold mt-1">{system.database_engine} · {system.counts.tickets} tickets · {system.counts.sweeps} sweeps</div></div>
-              <div className="nx-subtle p-3.5"><div className="text-slate-500">Email Guardrail</div><div className="font-bold mt-1">In-app simulated only</div></div>
-            </section>
+            <details className="nx-card overflow-hidden">
+              <summary className="cursor-pointer select-none px-5 py-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50/70 dark:hover:bg-white/[0.03] transition">
+                System Diagnostics (Admin only)
+              </summary>
+              <section className="p-5 pt-2 grid sm:grid-cols-3 gap-3 text-xs border-t border-slate-100 dark:border-white/[0.06]">
+                <div className="nx-subtle p-3.5"><div className="flex items-center gap-1.5 text-slate-500">{system.ai_mode === 'gemini' ? <Sparkles className="w-3.5 h-3.5 text-slate-500" /> : <Cpu className="w-3.5 h-3.5 text-slate-500" />}Helper Engine</div><div className="font-semibold mt-1">{system.fallback_chain.join(' → ')}</div></div>
+                <div className="nx-subtle p-3.5"><div className="flex items-center gap-1.5 text-slate-500"><Database className="w-3.5 h-3.5 text-slate-500" />Database</div><div className="font-semibold mt-1">{system.database_engine} · {system.counts.tickets} requests · {system.counts.sweeps} checks</div></div>
+                <div className="nx-subtle p-3.5"><div className="text-slate-500">Email Guardrail</div><div className="font-semibold mt-1">In-app notifications only</div></div>
+              </section>
+            </details>
           )}
 
           <section className="nx-card overflow-x-auto">

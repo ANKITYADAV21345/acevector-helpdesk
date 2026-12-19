@@ -10,6 +10,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { CategoryBadge, EngineBadge, PriorityBadge, SafetyBadge, SlaPill, StatusBadge } from '../components/Badges.jsx';
 import { AttachmentList } from '../components/AttachmentList.jsx';
 import { PipelineVisualizer } from '../components/PipelineVisualizer.jsx';
+import { TicketProgress } from '../components/TicketProgress.jsx';
 
 const LIFECYCLE = ['Open', 'In Progress', 'Waiting on Employee', 'Resolved', 'Closed'];
 const PRIORITIES = ['Critical', 'High', 'Medium', 'Low'];
@@ -90,7 +91,7 @@ export function TicketDetailPage({ ticketId, onBack, onOpenTicket, onNavigate })
       await apiRequest(`/tickets/${ticketId}/messages`, { method: 'POST', body: fd, isFormData: true });
       setReplyText(''); setReplyFiles([]); setIsAiDraft(false);
       await load(); await refreshMe();
-      toast.push(resolveOnSend ? 'Reply sent & resolved!' : 'Message posted.', 'success');
+      toast.push(resolveOnSend ? 'Reply sent and request marked as resolved.' : 'Your message has been sent.', 'success');
     } catch (err) { toast.push(err.message, 'error'); } finally { setSending(false); }
   };
 
@@ -112,7 +113,7 @@ export function TicketDetailPage({ ticketId, onBack, onOpenTicket, onNavigate })
       await apiRequest(`/tickets/${ticketId}/confirm-resolution`, { method: 'POST', body: csat ? { rating: csat } : {} });
       await load();
       await refreshMe();
-      toast.push('Resolution confirmed & ticket closed!', 'success');
+      toast.push('Thank you — this request is confirmed and closed.', 'success');
     } catch (err) { toast.push(err.message, 'error'); }
   };
 
@@ -132,6 +133,7 @@ export function TicketDetailPage({ ticketId, onBack, onOpenTicket, onNavigate })
 
   const { ticket, safety, messages, ticket_attachments, audit_logs, similar_tickets, kb_suggestions } = bundle;
   const activeStep = Math.max(0, LIFECYCLE.indexOf(ticket.status));
+  void activeStep;
 
   return (
     <div className="space-y-5 animate-fade">
@@ -148,10 +150,11 @@ export function TicketDetailPage({ ticketId, onBack, onOpenTicket, onNavigate })
           <p className="text-xs text-slate-500">{ticket.requester_name} ({ticket.requester_team}) · {new Date(ticket.created_at).toLocaleString()}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${connected ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' : 'border-slate-200 dark:border-slate-700 text-slate-400'}`} title="Real-time cross-portal sync">
+          <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${connected ? 'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' : 'border-slate-200 dark:border-slate-700 text-slate-400'}`} title="Updates appear automatically without refreshing">
             <Radio className={`w-3 h-3 ${connected ? 'animate-pulse' : ''}`} />{connected ? 'Live' : 'Sync'}
           </span>
-          <SlaPill sla={ticket.sla} live /><EngineBadge engine={ticket.ai_engine} />
+          <SlaPill sla={ticket.sla} live />
+          {user?.role === 'ADMIN' && <EngineBadge engine={ticket.ai_engine} />}
         </div>
       </div>
 
@@ -164,23 +167,20 @@ export function TicketDetailPage({ ticketId, onBack, onOpenTicket, onNavigate })
         </div>
       )}
 
-      {/* Interactive 4-Stage Pipeline */}
-      <PipelineVisualizer pipeline={ticket.pipeline_trace} engine={ticket.ai_engine} />
+      {/* Simple 4-Step Visual Ticket Progress */}
+      <TicketProgress ticket={ticket} />
 
-      {/* Lifecycle Progress */}
-      <div className="nx-card p-4 overflow-x-auto">
-        <div className="flex items-center min-w-[520px]">
-          {LIFECYCLE.map((step, i) => (
-            <div key={step} className="flex-1 flex items-center">
-              <div className="flex items-center gap-2">
-                <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${i <= activeStep ? 'bg-teal-600 text-white' : 'bg-slate-200 dark:bg-obsidian-700 text-slate-500'}`}>{i < activeStep ? <CheckCircle2 className="w-3.5 h-3.5" /> : i + 1}</div>
-                <span className={`text-xs font-semibold whitespace-nowrap ${i <= activeStep ? '' : 'text-slate-400'}`}>{t(`status.${step}`)}</span>
-              </div>
-              {i < LIFECYCLE.length - 1 && <div className={`mx-2 h-0.5 flex-1 ${i < activeStep ? 'bg-teal-500' : 'bg-slate-200 dark:bg-obsidian-700'}`} />}
-            </div>
-          ))}
-        </div>
-      </div>
+      {/* Technical AI Routing Pipeline — Hidden from Employees & optional collapsible for Admins */}
+      {user?.role === 'ADMIN' && ticket.pipeline_trace?.length > 0 && (
+        <details className="nx-card overflow-hidden">
+          <summary className="cursor-pointer select-none px-5 py-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50/70 dark:hover:bg-white/[0.03] transition">
+            Technical details (Admin only) — View auto-routing decision pipeline
+          </summary>
+          <div className="p-4 pt-0">
+            <PipelineVisualizer pipeline={ticket.pipeline_trace} engine={ticket.ai_engine} />
+          </div>
+        </details>
+      )}
 
       {/* 3-Pane Desktop Grid: Thread + Thread Memory AI + Controls */}
       <div className="grid xl:grid-cols-12 gap-5 items-start">
@@ -267,11 +267,11 @@ export function TicketDetailPage({ ticketId, onBack, onOpenTicket, onNavigate })
               </div>
               {!reopenMode ? (
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={confirmResolution} className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Confirm Resolution & Close
+                  <button type="button" onClick={confirmResolution} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Yes, it’s fixed — Close
                   </button>
-                  <button type="button" onClick={() => setReopenMode(true)} className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-obsidian-900 px-4 py-2 text-xs font-bold text-amber-800 dark:text-amber-300">
-                    <RotateCcw className="w-3.5 h-3.5" /> Still Not Fixed — Reopen
+                  <button type="button" onClick={() => setReopenMode(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-obsidian-900 px-4 py-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                    <RotateCcw className="w-3.5 h-3.5" /> Still need help — Reopen
                   </button>
                 </div>
               ) : (
