@@ -7,11 +7,17 @@ import { env } from '../config/env.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export async function initDatabase({ fresh = false } = {}) {
+
   const bootstrap = await mysql.createConnection({
     host: env.mysql.host,
     port: env.mysql.port,
     user: env.mysql.user,
     password: env.mysql.password,
+
+    ssl: env.isProd
+      ? { minVersion: 'TLSv1.2' }
+      : undefined,
+
     multipleStatements: true,
     timezone: 'Z',
     allowPublicKeyRetrieval: true,
