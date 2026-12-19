@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --nx-surface: #ffffff;
+    --nx-canvas: #f7f8fa;
+    --nx-border: #e4e7ec;
+  }
+
+  .dark {
+    --nx-surface: #0f131a;
+    --nx-canvas: #090c12;
+    --nx-border: rgba(255, 255, 255, 0.08);
+  }
+
+  body {
+    background-color: var(--nx-canvas);
+    @apply text-slate-900 dark:text-slate-100 antialiased transition-colors duration-150 selection:bg-slate-900/10 selection:text-slate-900 dark:selection:bg-teal-400/20 dark:selection:text-white;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    letter-spacing: -0.018em;
+  }
+}
+
+.av-page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('/images/acevector-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.av-page-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(244, 246, 250, 0.80);
+  backdrop-filter: blur(0.5px);
+}
+.dark .av-page-bg::after {
+  background: rgba(5, 8, 15, 0.62);
+  backdrop-filter: none;
+}
+
+@media (min-width: 1024px) {
+  .av-page-bg {
+    background-position: calc(50% + 126px) center;
+  }
+}
+
+.av-auth-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('/images/acevector-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.av-auth-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, rgba(5, 8, 15, 0.42) 0%, rgba(5, 8, 15, 0.68) 55%, rgba(244, 246, 250, 0.86) 100%);
+}
+.dark .av-auth-bg::after {
+  background: linear-gradient(105deg, rgba(5, 8, 15, 0.40) 0%, rgba(5, 8, 15, 0.65) 55%, rgba(5, 8, 15, 0.78) 100%);
+}
+
+@layer components {
+  .nx-card {
+    @apply bg-white/[0.88] dark:bg-[#0b1019]/[0.80] backdrop-blur-md border border-slate-200/90 dark:border-white/[0.09] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)];
+  }
+  .nx-card-interactive {
+    @apply nx-card transition-colors duration-150 hover:border-slate-300 dark:hover:border-white/[0.20] hover:bg-white/[0.94] dark:hover:bg-[#0e1522]/[0.86];
+  }
+  .nx-subtle {
+    @apply bg-slate-50/80 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/[0.07] rounded-lg;
+  }
+  .nx-input {
+    @apply w-full rounded-lg border border-slate-300/90 dark:border-white/[0.12] bg-white dark:bg-[#131924] px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition focus:border-slate-600 dark:focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/[0.06] dark:focus:ring-white/10;
+  }
+  .nx-btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 dark:bg-white px-3.5 py-2 text-sm font-medium text-white dark:text-slate-900 transition hover:bg-slate-800 dark:hover:bg-slate-100 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .nx-btn-ai {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-800 dark:bg-slate-100 px-3.5 py-2 text-sm font-medium text-white dark:text-slate-900 transition hover:bg-slate-700 dark:hover:bg-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .nx-btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-white/[0.12] bg-white dark:bg-transparent px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 transition hover:bg-slate-50 dark:hover:bg-white/[0.05] hover:text-slate-900 dark:hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .nx-section-label {
+    @apply text-[11px] font-medium uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400;
+  }
+  .nx-dot-grid {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .nx-dot-grid-light {
+    background-image: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .nx-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideInRow {
+  from { opacity: 0; transform: translateX(-4px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes livePing {
+  0% { transform: scale(1); opacity: 0.75; }
+  75%, 100% { transform: scale(2.2); opacity: 0; }
+}
+.animate-fade { animation: fadeUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-row {
+  animation: slideInRow 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.nx-live-ring {
+  position: relative;
+}
+.nx-live-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: livePing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.nx-press {
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.nx-press:active {
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade, .animate-row, .nx-live-ring::after {
+    animation: none !important;
+  }
+}
+
+/* Subtle enterprise scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
+.recharts-tooltip-wrapper { outline: none; }
