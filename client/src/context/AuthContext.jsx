@@ -46,18 +46,18 @@ export function AuthProvider({ children }) {
 
   useEffect(() => { refreshMe(); }, [refreshMe]);
 
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (email, password, remember = true) => {
     const data = await apiRequest('/auth/login', { method: 'POST', body: { email, password } });
-    setToken(data.token);
+    setToken(data.token, remember);
     setUser(data.user);
     if (data.user?.preferred_locale) setLocale(data.user.preferred_locale);
     refreshMe().catch(() => {});
     return data.user;
   }, [refreshMe, setLocale]);
 
-  const switchDemo = useCallback(async (email) => {
+  const switchDemo = useCallback(async (email, remember = true) => {
     const data = await apiRequest('/auth/demo-switch', { method: 'POST', body: { email } });
-    setToken(data.token);
+    setToken(data.token, remember);
     setUser(data.user);
     if (data.user?.preferred_locale) setLocale(data.user.preferred_locale);
     refreshMe().catch(() => {});

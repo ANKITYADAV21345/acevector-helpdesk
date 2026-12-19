@@ -1,9 +1,21 @@
 const TOKEN_KEY = 'nexora_v2_token';
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
-export const setToken = (tok) => {
-  if (tok) localStorage.setItem(TOKEN_KEY, tok);
-  else localStorage.removeItem(TOKEN_KEY);
+export const getToken = () =>
+  localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || '';
+
+export const setToken = (tok, remember = true) => {
+  if (!tok) {
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
+    return;
+  }
+  if (remember) {
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.setItem(TOKEN_KEY, tok);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.setItem(TOKEN_KEY, tok);
+  }
 };
 
 export async function apiRequest(path, { method = 'GET', body, isFormData = false, raw = false } = {}) {
