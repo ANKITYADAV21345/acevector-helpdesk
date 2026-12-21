@@ -2,12 +2,32 @@ import { useEffect, useState } from 'react';
 import { ShieldAlert, Sparkles, Cpu, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useI18n } from '../i18n/index.jsx';
 
-const STATUS_DOT = {
-  Open: 'bg-sky-500',
-  'In Progress': 'bg-indigo-500',
-  'Waiting on Employee': 'bg-amber-500',
-  Resolved: 'bg-emerald-500',
-  Closed: 'bg-slate-400',
+const STATUS_META = {
+  Open: {
+    dot: 'bg-sky-500',
+    pill: 'bg-sky-50/90 text-sky-800 border-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/25',
+    card: 'border-l-[4px] border-l-sky-500 bg-gradient-to-r from-sky-50/90 via-white/95 to-white/95 dark:from-sky-950/40 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85',
+  },
+  'In Progress': {
+    dot: 'bg-indigo-500',
+    pill: 'bg-indigo-50/90 text-indigo-800 border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/25',
+    card: 'border-l-[4px] border-l-indigo-500 bg-gradient-to-r from-indigo-50/90 via-white/95 to-white/95 dark:from-indigo-950/40 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85',
+  },
+  'Waiting on Employee': {
+    dot: 'bg-amber-500',
+    pill: 'bg-amber-50/90 text-amber-800 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/25',
+    card: 'border-l-[4px] border-l-amber-500 bg-gradient-to-r from-amber-50/90 via-white/95 to-white/95 dark:from-amber-950/40 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85',
+  },
+  Resolved: {
+    dot: 'bg-emerald-500',
+    pill: 'bg-emerald-50/90 text-emerald-800 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25',
+    card: 'border-l-[4px] border-l-emerald-500 bg-gradient-to-r from-emerald-50/90 via-white/95 to-white/95 dark:from-emerald-950/35 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85',
+  },
+  Closed: {
+    dot: 'bg-slate-400',
+    pill: 'bg-slate-100/90 text-slate-700 border-slate-200/80 dark:bg-white/[0.06] dark:text-slate-300 dark:border-white/10',
+    card: 'border-l-[4px] border-l-slate-400 bg-gradient-to-r from-slate-100/85 via-white/95 to-white/95 dark:from-slate-800/40 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85',
+  },
 };
 
 const PRIO_META = {
@@ -19,24 +39,15 @@ const PRIO_META = {
 
 export function getTicketCardTone(tk) {
   if (!tk) return '';
-  if (tk.status === 'Resolved' || tk.status === 'Closed') {
-    return 'border-l-[3px] border-l-emerald-500 bg-gradient-to-br from-emerald-50/65 via-white/90 to-white/90 dark:from-emerald-950/25 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85';
-  }
-  if (tk.safety_severity === 'critical' || tk.priority === 'Critical') {
-    return 'border-l-[3px] border-l-rose-500 bg-gradient-to-br from-rose-50/80 via-white/90 to-white/90 dark:from-rose-950/35 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85';
-  }
-  if (tk.priority === 'High') {
-    return 'border-l-[3px] border-l-amber-500 bg-gradient-to-br from-amber-50/70 via-white/90 to-white/90 dark:from-amber-950/30 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85';
-  }
-  return 'border-l-[3px] border-l-[#0e4d6b] dark:border-l-sky-400 bg-gradient-to-br from-sky-50/65 via-white/90 to-white/90 dark:from-sky-950/30 dark:via-[#0b1019]/85 dark:to-[#0b1019]/85';
+  return (STATUS_META[tk.status] || STATUS_META.Open).card;
 }
 
 export function StatusBadge({ status }) {
   const { t } = useI18n();
-  const dot = STATUS_DOT[status] || STATUS_DOT.Open;
+  const meta = STATUS_META[status] || STATUS_META.Open;
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
-      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dot}`} />
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap ${meta.pill}`}>
+      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${meta.dot}`} />
       {t(`status.${status}`, status)}
     </span>
   );
